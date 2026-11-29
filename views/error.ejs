@@ -1,0 +1,8 @@
+<%- include('partials/header') %>
+<section class="error-page">
+  <p class="lbl red">Error <%= status %></p>
+  <h1><%= status === 404 ? 'This reel is not on the shelf.' : 'The projector jammed.' %></h1>
+  <p><%= status === 404 ? 'The address may be mistyped, or the film was taken off the shelf.' : 'Something broke on our side. Try again in a moment.' %></p>
+  <a href="/" class="btn solid">Back to the shelf</a>
+</section>
+<%- include('partials/footer') %>

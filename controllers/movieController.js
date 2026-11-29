@@ -1,169 +1,107 @@
 const Movie = require('../models/Movie');
 
-// ── Pages ──────────────────────────────────────────────────────
-exports.index     = async (req, res) => {
-  try {
-    const movies = await Movie.find().sort({ mcuOrder: 1 });
-    res.render('index', { movies, title: 'MCU Collection' });
-  } catch (err) { res.status(500).render('error', { message: err.message }); }
-};
+// Clients may not forge counters; those only change via /rate and GET /:id.
+const editable = ({ ratings, views, ...fields }) => fields;
+const escapeRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-exports.statsPage = async (req, res) => {
-  try { res.render('stats', { title: 'Statistics' }); }
-  catch (err) { res.status(500).render('error', { message: err.message }); }
-};
+// ── Pages ──────────────────────────────────────────────────────
+exports.index = (req, res) => res.render('index', { title: 'MCU Collection' });
+exports.statsPage = (req, res) => res.render('stats', { title: 'Statistics' });
 
 // ── API: list (with search + filter) ──────────────────────────
-exports.apiGetAll = async (req, res) => {
+exports.apiGetAll = async (req, res, next) => {
   try {
     const { search, phase } = req.query;
     const filter = {};
-    if (search?.trim()) {
-      const rx = new RegExp(search.trim(), 'i');
+    if (typeof search === 'string' && search.trim()) {
+      const rx = new RegExp(escapeRegex(search.trim()), 'i');
       filter.$or = [{ title: rx }, { director: rx }, { cast: rx }];
     }
-    if (phase && phase !== 'all') filter.phase = parseInt(phase);
+    if (phase && phase !== 'all') filter.phase = Number(phase);
     const movies = await Movie.find(filter).sort({ mcuOrder: 1 });
     res.json(movies.map(m => m.toObject()));
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { next(err); }
 };
 
 // ── API: single (increments views) ────────────────────────────
-exports.apiGetOne = async (req, res) => {
+exports.apiGetOne = async (req, res, next) => {
   try {
-    const movie = await Movie.findByIdAndUpdate(
-      req.params.id, { $inc: { views: 1 } }, { new: true }
-    );
-    if (!movie) return res.status(404).json({ error: 'Movie not found' });
+    const movie = await Movie.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } }, { new: true });
+    if (!movie) return next({ status: 404 });
     res.json(movie.toObject());
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { next(err); }
 };
 
 // ── API: create ────────────────────────────────────────────────
-exports.apiCreate = async (req, res) => {
+exports.apiCreate = async (req, res, next) => {
   try {
-    const movie = new Movie(req.body);
-    await movie.save();
+    const movie = await Movie.create(editable(req.body));
     res.status(201).json(movie.toObject());
-  } catch (err) {
-    if (err.name === 'ValidationError') {
-      return res.status(400).json({ error: 'Validation failed', messages: Object.values(err.errors).map(e => e.message) });
-    }
-    res.status(500).json({ error: err.message });
-  }
+  } catch (err) { next(err); }
 };
 
 // ── API: update ────────────────────────────────────────────────
-exports.apiUpdate = async (req, res) => {
+exports.apiUpdate = async (req, res, next) => {
   try {
-    const movie = await Movie.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-    if (!movie) return res.status(404).json({ error: 'Movie not found' });
+    const movie = await Movie.findByIdAndUpdate(req.params.id, editable(req.body), { new: true, runValidators: true });
+    if (!movie) return next({ status: 404 });
     res.json(movie.toObject());
-  } catch (err) {
-    if (err.name === 'ValidationError') {
-      return res.status(400).json({ error: 'Validation failed', messages: Object.values(err.errors).map(e => e.message) });
-    }
-    res.status(500).json({ error: err.message });
-  }
+  } catch (err) { next(err); }
 };
 
 // ── API: rate ──────────────────────────────────────────────────
-exports.apiRate = async (req, res) => {
+exports.apiRate = async (req, res, next) => {
   try {
-    const rating = parseInt(req.body.rating, 10);
-    if (isNaN(rating) || rating < 0 || rating > 5)
-      return res.status(400).json({ error: 'Rating must be 0–5' });
-    const movie = await Movie.findByIdAndUpdate(
-      req.params.id, { $push: { ratings: rating } }, { new: true }
-    );
-    if (!movie) return res.status(404).json({ error: 'Movie not found' });
-    res.json({ averageRating: movie.toObject().averageRating, totalRatings: movie.ratings.length });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+    const rating = Number(req.body.rating);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5)
+      return res.status(400).json({ error: 'Rating must be a whole number from 1 to 5' });
+    const movie = await Movie.findByIdAndUpdate(req.params.id, { $push: { ratings: rating } }, { new: true });
+    if (!movie) return next({ status: 404 });
+    res.json({ averageRating: movie.averageRating, totalRatings: movie.ratings.length });
+  } catch (err) { next(err); }
 };
 
 // ── API: delete ────────────────────────────────────────────────
-exports.apiDelete = async (req, res) => {
+exports.apiDelete = async (req, res, next) => {
   try {
     const movie = await Movie.findByIdAndDelete(req.params.id);
-    if (!movie) return res.status(404).json({ error: 'Movie not found' });
-    res.json({ message: `"${movie.title}" deleted successfully` });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+    if (!movie) return next({ status: 404 });
+    res.json({ message: `"${movie.title}" deleted` });
+  } catch (err) { next(err); }
 };
 
 // ── API: full stats + leaderboards ────────────────────────────
-exports.apiStats = async (req, res) => {
+exports.apiStats = async (req, res, next) => {
   try {
-    const movies = await Movie.find().sort({ mcuOrder: 1 });
-    const objs   = movies.map(m => m.toObject());
+    const objs = (await Movie.find().sort({ mcuOrder: 1 })).map(m => m.toObject());
 
-    // Phase distribution
-    const phaseCounts = {};
-    objs.forEach(m => { phaseCounts[`Phase ${m.phase}`] = (phaseCounts[`Phase ${m.phase}`] || 0) + 1; });
-
-    // Director distribution
-    const directorCounts = {};
-    objs.forEach(m => { directorCounts[m.director] = (directorCounts[m.director] || 0) + 1; });
-
-    // Box office by phase
-    const phaseBoxOffice = {};
-    objs.forEach(m => {
-      const k = `Phase ${m.phase}`;
-      phaseBoxOffice[k] = (phaseBoxOffice[k] || 0) + (m.boxOffice || 0);
-    });
-
-    // Leaderboards
-    const topRated = [...objs]
-      .filter(m => m.ratings.length > 0)
-      .sort((a, b) => b.averageRating - a.averageRating)
+    const countBy = (key, val = () => 1) => objs.reduce((acc, m) => {
+      acc[key(m)] = (acc[key(m)] || 0) + val(m);
+      return acc;
+    }, {});
+    const top = (list, value) => list
+      .sort((a, b) => value(b) - value(a))
       .slice(0, 10)
-      .map(m => ({ title: m.title, value: m.averageRating, year: m.year, posterUrl: m.posterUrl }));
+      .map(m => ({ title: m.title, value: value(m), year: m.year, posterUrl: m.posterUrl }));
 
-    const mostViewed = [...objs]
-      .sort((a, b) => b.views - a.views)
-      .slice(0, 10)
-      .map(m => ({ title: m.title, value: m.views, year: m.year, posterUrl: m.posterUrl }));
-
-    const highestGrossing = [...objs]
-      .filter(m => m.boxOffice)
-      .sort((a, b) => b.boxOffice - a.boxOffice)
-      .slice(0, 10)
-      .map(m => ({ title: m.title, value: m.boxOffice, year: m.year, posterUrl: m.posterUrl }));
-
-    const bestROI = [...objs]
-      .filter(m => m.roi !== null)
-      .sort((a, b) => b.roi - a.roi)
-      .slice(0, 10)
-      .map(m => ({ title: m.title, value: m.roi, year: m.year, posterUrl: m.posterUrl }));
-
-    // Chart data: box office over time
-    const boxOfficeTimeline = objs
-      .filter(m => m.boxOffice)
-      .map(m => ({ title: m.title, year: m.year, boxOffice: m.boxOffice, budget: m.budget || 0 }));
-
-    // Ratings chart per movie
-    const ratingsChart = objs.map(m => ({ title: m.title, avg: m.averageRating, count: m.ratings.length }));
-
-    const totalBoxOffice = objs.reduce((s, m) => s + (m.boxOffice || 0), 0);
-    const totalBudget    = objs.reduce((s, m) => s + (m.budget    || 0), 0);
-    const ratedMovies    = objs.filter(m => m.ratings.length > 0);
-    const overallAvg     = ratedMovies.length
-      ? Math.round((ratedMovies.reduce((s, m) => s + m.averageRating, 0) / ratedMovies.length) * 10) / 10
-      : 0;
+    const rated = objs.filter(m => m.ratings.length > 0);
+    const sum = (list, f) => list.reduce((s, m) => s + (f(m) || 0), 0);
 
     res.json({
-      totalMovies: movies.length,
-      totalBoxOffice: Math.round(totalBoxOffice),
-      totalBudget: Math.round(totalBudget),
-      overallAvgRating: overallAvg,
-      phaseCounts,
-      directorCounts,
-      phaseBoxOffice,
-      boxOfficeTimeline,
-      ratingsChart,
-      topRated,
-      mostViewed,
-      highestGrossing,
-      bestROI,
+      totalMovies:      objs.length,
+      totalBoxOffice:   Math.round(sum(objs, m => m.boxOffice)),
+      totalBudget:      Math.round(sum(objs, m => m.budget)),
+      overallAvgRating: rated.length ? Math.round(sum(rated, m => m.averageRating) / rated.length * 10) / 10 : 0,
+      phaseCounts:      countBy(m => `Phase ${m.phase}`),
+      directorCounts:   countBy(m => m.director),
+      phaseBoxOffice:   countBy(m => `Phase ${m.phase}`, m => m.boxOffice || 0),
+      boxOfficeTimeline: objs.filter(m => m.boxOffice)
+        .map(m => ({ title: m.title, year: m.year, boxOffice: m.boxOffice, budget: m.budget || 0 })),
+      ratingsChart:     objs.map(m => ({ title: m.title, avg: m.averageRating, count: m.ratings.length })),
+      topRated:         top([...rated], m => m.averageRating),
+      mostViewed:       top([...objs], m => m.views),
+      highestGrossing:  top(objs.filter(m => m.boxOffice), m => m.boxOffice),
+      bestROI:          top(objs.filter(m => m.roi !== null), m => m.roi),
     });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { next(err); }
 };

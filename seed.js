@@ -70,7 +70,7 @@ const RAW = [
     imdb: 7.9, rt: 91,
     cast: ['Robert Downey Jr.', 'Gwyneth Paltrow', 'Jeff Bridges', 'Terrence Howard', 'Clark Gregg'],
     description: 'Billionaire Tony Stark is captured by terrorists and forced to build a weapon. Instead he builds a powered armoured suit and becomes Iron Man.',
-    posterUrl: `${TMDB}/78lPtwv72VTzvZio9fB9iew3Y9a.jpg`,
+    posterUrl: `${TMDB}/78lPtwv72eTNqFW9COBYI0dWDJa.jpg`,
   },
   {
     title: 'The Incredible Hulk', year: 2008, phase: 1, mcuOrder: 2,
@@ -86,7 +86,7 @@ const RAW = [
     imdb: 7.0, rt: 72,
     cast: ['Robert Downey Jr.', 'Gwyneth Paltrow', 'Scarlett Johansson', 'Mickey Rourke', 'Don Cheadle', 'Sam Rockwell'],
     description: 'Tony Stark faces a rival weapons manufacturer and a vengeful Russian physicist while palladium poisoning from his arc reactor slowly kills him.',
-    posterUrl: `${TMDB}/6WBeq4fCfn7AN33GmcGE1xa64Eo.jpg`,
+    posterUrl: `${TMDB}/6WBeq4fCfn7AN0o21W9qNcRF2l9.jpg`,
   },
   {
     title: 'Thor', year: 2011, phase: 1, mcuOrder: 4,
@@ -94,7 +94,7 @@ const RAW = [
     imdb: 7.0, rt: 76,
     cast: ['Chris Hemsworth', 'Natalie Portman', 'Tom Hiddleston', 'Anthony Hopkins', 'Kat Dennings'],
     description: 'The arrogant god Thor is stripped of his powers and exiled to Earth, while his scheming brother Loki plots to seize the Asgardian throne.',
-    posterUrl: `${TMDB}/prSfAi1xGrhLQNxqoCs58q3sLEm.jpg`,
+    posterUrl: `${TMDB}/prSfAi1xGrhLQNxVSUFh61xQ4Qy.jpg`,
   },
   {
     title: 'Captain America: The First Avenger', year: 2011, phase: 1, mcuOrder: 5,
@@ -102,7 +102,7 @@ const RAW = [
     imdb: 6.9, rt: 74,
     cast: ['Chris Evans', 'Hayley Atwell', 'Hugo Weaving', 'Tommy Lee Jones', 'Sebastian Stan', 'Stanley Tucci'],
     description: 'Frail Steve Rogers volunteers for a super-soldier experiment and becomes Captain America, battling HYDRA and the Red Skull during World War II.',
-    posterUrl: `${TMDB}/vSNEBkqyGqT5UNHfluazz7FLQN.jpg`,
+    posterUrl: `${TMDB}/vSNxAJTlD0r02V9sPYpOjqDZXUK.jpg`,
   },
   {
     title: 'The Avengers', year: 2012, phase: 1, mcuOrder: 6,
@@ -128,7 +128,7 @@ const RAW = [
     imdb: 6.8, rt: 66,
     cast: ['Chris Hemsworth', 'Natalie Portman', 'Tom Hiddleston', 'Christopher Eccleston', 'Anthony Hopkins'],
     description: 'Thor must protect Jane Foster from Malekith and the Dark Elves, who seek an ancient weapon to plunge the universe into eternal darkness.',
-    posterUrl: `${TMDB}/bnv7xPBPObGFiPvT0suU0FT9wSu.jpg`,
+    posterUrl: `${TMDB}/wp6OxE4poJ4G7c0U2ZIXasTSMR7.jpg`,
   },
   {
     title: 'Captain America: The Winter Soldier', year: 2014, phase: 2, mcuOrder: 9,
@@ -136,7 +136,7 @@ const RAW = [
     imdb: 7.7, rt: 92,
     cast: ['Chris Evans', 'Scarlett Johansson', 'Anthony Mackie', 'Robert Redford', 'Sebastian Stan', 'Samuel L. Jackson'],
     description: 'Steve Rogers uncovers a deep conspiracy within S.H.I.E.L.D. while facing a near-unstoppable assassin with ties to his own past: the Winter Soldier.',
-    posterUrl: `${TMDB}/tVFRpFw3xTedgPGqxW0AOI4Aadh.jpg`,
+    posterUrl: `${TMDB}/tVFRpFw3xTedgPGqxW0AOI8Qhh0.jpg`,
   },
   {
     title: 'Guardians of the Galaxy', year: 2014, phase: 2, mcuOrder: 10,
@@ -160,7 +160,7 @@ const RAW = [
     imdb: 7.3, rt: 86,
     cast: ['Paul Rudd', 'Michael Douglas', 'Evangeline Lilly', 'Corey Stoll', 'Michael Peña'],
     description: "Con-man Scott Lang dons Dr. Hank Pym's shrinking suit and must pull off a heist to save the world from a dangerous new enemy — and become the Ant-Man.",
-    posterUrl: `${TMDB}/MXHkOu0sGANFIFfio1aShMkIU0.jpg`,
+    posterUrl: `${TMDB}/rQRnQfUl3kfp78nCWq8Ks04vnq1.jpg`,
   },
 
   // ── PHASE 3 ────────────────────────────────────────────────
@@ -170,7 +170,7 @@ const RAW = [
     imdb: 7.8, rt: 89,
     cast: ['Chris Evans', 'Robert Downey Jr.', 'Scarlett Johansson', 'Chadwick Boseman', 'Tom Holland', 'Sebastian Stan'],
     description: "Government pressure to regulate the Avengers fractures the team along ideological lines, pitting Captain America and Iron Man against each other.",
-    posterUrl: `${TMDB}/rAGiXaUfDiyTdnFOeFQMATEU3lI.jpg`,
+    posterUrl: `${TMDB}/rAGiXaUfPzY7CDEyNKUofk3Kw2e.jpg`,
   },
   {
     title: 'Doctor Strange', year: 2016, phase: 3, mcuOrder: 14,
@@ -178,7 +178,7 @@ const RAW = [
     imdb: 7.5, rt: 86,
     cast: ['Benedict Cumberbatch', 'Chiwetel Ejiofor', 'Rachel McAdams', 'Tilda Swinton', 'Mads Mikkelsen'],
     description: "After a career-ending accident, brilliant neurosurgeon Stephen Strange discovers the world of the mystic arts and must stop a rogue sorcerer from destroying reality.",
-    posterUrl: `${TMDB}/xfWac8MTYDxujaxgPVcRD45qchN.jpg`,
+    posterUrl: `${TMDB}/uGBVj3bEbCoZbDjjl9wTxcygko1.jpg`,
   },
   {
     title: 'Guardians of the Galaxy Vol. 2', year: 2017, phase: 3, mcuOrder: 15,
@@ -186,7 +186,7 @@ const RAW = [
     imdb: 7.6, rt: 87,
     cast: ['Chris Pratt', 'Zoe Saldana', 'Dave Bautista', 'Bradley Cooper', 'Kurt Russell', 'Vin Diesel'],
     description: "Peter Quill discovers the truth about his mysterious father Ego while the Guardians struggle to stay together — and to define what family truly means.",
-    posterUrl: `${TMDB}/y4MBh0EjBlMuOzv9axM4SRFMgm2.jpg`,
+    posterUrl: `${TMDB}/y4MBh0EjBlMuOzv9axM4qJlmhzz.jpg`,
   },
   {
     title: 'Spider-Man: Homecoming', year: 2017, phase: 3, mcuOrder: 16,
@@ -194,7 +194,7 @@ const RAW = [
     imdb: 7.4, rt: 87,
     cast: ['Tom Holland', 'Michael Keaton', 'Robert Downey Jr.', 'Marisa Tomei', 'Jon Favreau', 'Zendaya'],
     description: "Fifteen-year-old Peter Parker balances high school in Queens with his life as Spider-Man, all while trying to impress mentor Tony Stark.",
-    posterUrl: `${TMDB}/c24sv2weTHPsmDa7jEMN0kRapids.jpg`,
+    posterUrl: `${TMDB}/c24sv2weTHPsmDa7jEMN0m2P3RT.jpg`,
   },
   {
     title: 'Thor: Ragnarok', year: 2017, phase: 3, mcuOrder: 17,
@@ -202,7 +202,7 @@ const RAW = [
     imdb: 7.9, rt: 87,
     cast: ['Chris Hemsworth', 'Tom Hiddleston', 'Mark Ruffalo', 'Cate Blanchett', 'Tessa Thompson', 'Jeff Goldblum'],
     description: "Imprisoned on Sakaar, Thor must escape a gladiatorial arena, team up with Hulk, and race home to stop his ruthless sister Hela from triggering Ragnarok.",
-    posterUrl: `${TMDB}/rzRwTcFvttcN1gjkGgaSaBjiq9r.jpg`,
+    posterUrl: `${TMDB}/rzRwTcFvttcN1ZpX2xv4j3tSdJu.jpg`,
   },
   {
     title: 'Black Panther', year: 2018, phase: 3, mcuOrder: 18,
@@ -221,12 +221,12 @@ const RAW = [
     posterUrl: `${TMDB}/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg`,
   },
   {
-    title: 'Ant-Man and the Wasp', year: 2018, phase: 2, mcuOrder: 20,
+    title: 'Ant-Man and the Wasp', year: 2018, phase: 3, mcuOrder: 20,
     director: 'Peyton Reed', runtime: 118, budget: 162, boxOffice: 623,
     imdb: 7.0, rt: 83,
     cast: ['Paul Rudd', 'Evangeline Lilly', 'Michael Peña', 'Michael Douglas', 'Michelle Pfeiffer', 'Hannah John-Kamen'],
     description: "Scott Lang must juggle fatherhood with a new mission from Hope and Hank Pym: rescuing the original Wasp, Janet van Dyne, from the Quantum Realm.",
-    posterUrl: `${TMDB}/dKha79QGoBjFhMnhLdxl8R7Qtxj.jpg`,
+    posterUrl: `${TMDB}/cFQEO687n1K6umXbInzocxcnAQz.jpg`,
   },
   {
     title: 'Captain Marvel', year: 2019, phase: 3, mcuOrder: 21,
@@ -250,7 +250,7 @@ const RAW = [
     imdb: 7.4, rt: 95,
     cast: ['Tom Holland', 'Samuel L. Jackson', 'Zendaya', 'Jake Gyllenhaal', 'Cobie Smulders', 'Jon Favreau'],
     description: 'Peter Parker tries to enjoy a school trip to Europe, but Nick Fury drags him into a new threat — and the mysterious new hero Mysterio.',
-    posterUrl: `${TMDB}/rjbNpRMoVvqHmhmksbokcyNBTvJ.jpg`,
+    posterUrl: `${TMDB}/4q2NNj4S5dG2RLF9CpXsej7yXl.jpg`,
   },
 
   // ── PHASE 4 ────────────────────────────────────────────────
@@ -260,7 +260,7 @@ const RAW = [
     imdb: 6.7, rt: 80,
     cast: ['Scarlett Johansson', 'Florence Pugh', 'David Harbour', 'Rachel Weisz', 'Ray Winstone'],
     description: "Natasha Romanoff confronts the Red Room and the ghosts of her past, reuniting with her surrogate family to take down the organisation that created her.",
-    posterUrl: `${TMDB}/qAZ0pzat24kLdO0MydetaKqQp6X.jpg`,
+    posterUrl: `${TMDB}/qAZ0pzat24kLdO3o8ejmbLxyOac.jpg`,
   },
   {
     title: 'Shang-Chi and the Legend of the Ten Rings', year: 2021, phase: 4, mcuOrder: 25,
@@ -276,7 +276,7 @@ const RAW = [
     imdb: 6.3, rt: 78,
     cast: ['Gemma Chan', 'Richard Madden', 'Kumail Nanjiani', 'Lauren Ridloff', 'Brian Tyree Henry', 'Salma Hayek', 'Angelina Jolie'],
     description: "Immortal beings who have secretly lived on Earth for millennia must reunite when an ancient threat emerges that could destroy all of humanity.",
-    posterUrl: `${TMDB}/6AdXwFdNLeFwxJwRLUTzNgOm7MH.jpg`,
+    posterUrl: `${TMDB}/lFByFSLV5WDJEv3KabbdAF959F2.jpg`,
   },
   {
     title: 'Spider-Man: No Way Home', year: 2021, phase: 4, mcuOrder: 27,
@@ -308,7 +308,7 @@ const RAW = [
     imdb: 6.8, rt: 87,
     cast: ['Letitia Wright', 'Angela Bassett', 'Tenoch Huerta', "Lupita Nyong'o", 'Winston Duke', 'Martin Freeman'],
     description: "Grieving the loss of T'Challa, Wakanda must defend itself from the powerful underwater nation Talokan and its ruler, the ancient Namor.",
-    posterUrl: `${TMDB}/sv1xJUazXoQuIDtiiz8746Hqd9x.jpg`,
+    posterUrl: `${TMDB}/sv1xJUazXeYqALzczSZ3O6nkH75.jpg`,
   },
 
   // ── PHASE 5 ────────────────────────────────────────────────
@@ -326,7 +326,7 @@ const RAW = [
     imdb: 7.9, rt: 94,
     cast: ['Chris Pratt', 'Zoe Saldana', 'Dave Bautista', 'Bradley Cooper', 'Will Poulter', 'Chukwudi Iwuji', 'Karen Gillan'],
     description: "The Guardians embark on a mission to protect Rocket from his dark origin — a journey that brings their story full circle in a deeply emotional finale.",
-    posterUrl: `${TMDB}/r2J02Z2OpNTctfOSN1Ydgroma84.jpg`,
+    posterUrl: `${TMDB}/r2J02Z2OpNTctfOSN1Ydgii51I3.jpg`,
   },
   {
     title: 'The Marvels', year: 2023, phase: 5, mcuOrder: 33,
@@ -358,7 +358,7 @@ const RAW = [
     imdb: 7.1, rt: 95,
     cast: ['Florence Pugh', 'Sebastian Stan', 'Wyatt Russell', 'Olga Kurylenko', 'David Harbour', 'Hannah John-Kamen', 'Lewis Pullman'],
     description: "Six antiheroes — Yelena Belova, Bucky Barnes, Red Guardian, Ghost, Taskmaster and John Walker — are thrown together and must confront who they truly are.",
-    posterUrl: `${TMDB}/m9EtP01PEFiSqcnDYFOPOllCQoT.jpg`,
+    posterUrl: `${TMDB}/hqcexYHbiTBfDIdDWxrxPtVndBX.jpg`,
   },
 ];
 

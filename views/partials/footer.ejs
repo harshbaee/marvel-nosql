@@ -1,9 +1,14 @@
 </main>
 
-<footer class="footer">
-  <p>MarvelBase &mdash; NoSQL Project &mdash; MASTER ADEO2 &mdash; <%= new Date().getFullYear() %></p>
+<footer class="foot lbl">
+  <span>MarvelBase · a fan-made NoSQL project<span class="hide-sm">. Not affiliated with Marvel Studios</span></span>
+  <span class="hide-sm" id="foot-hint"><a href="/">The shelf</a> &nbsp;/&nbsp; <a href="/stats">The ledger</a></span>
 </footer>
 
-<script src="/js/theme.js"></script>
+<div class="cursor" id="cursor" aria-hidden="true"><span class="ring"></span><span class="dot"></span><span class="cur-label lbl">Open</span></div>
+<div class="toast lbl" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="/js/app.js"></script>
 </body>
 </html>

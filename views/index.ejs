@@ -1,349 +1,156 @@
 <%- include('partials/header') %>
 
-<!-- Cinematic Hero -->
-<section class="hero-banner">
-  <span class="hero-wordmark">MARVEL</span>
-  <div class="hero-particles">
-    <span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span>
-  </div>
-  <h2 class="hero-title" id="hero-title">MARVEL CINEMATIC UNIVERSE</h2>
-  <p class="hero-subtitle">36 Films · 5 Phases · One Universe</p>
-  <div class="hero-counters">
-    <div class="hero-counter"><div class="num" data-count="36">0</div><div class="lbl">Films</div></div>
-    <div class="hero-counter"><div class="num" data-count="29" data-suffix="B" data-prefix="$">0</div><div class="lbl">Box Office</div></div>
-    <div class="hero-counter"><div class="num" data-count="5">0</div><div class="lbl">Phases</div></div>
-  </div>
-  <div class="hero-line"></div>
-</section>
+<h1 class="sr-only">MarvelBase: every Marvel Cinematic Universe film on one shelf</h1>
+<span class="probe" id="probe" aria-hidden="true"></span>
 
-<script>
-  (function(){
-    const h = document.getElementById('hero-title');
-    if (h) {
-      const txt = h.textContent;
-      h.innerHTML = '';
-      [...txt].forEach((ch, i) => {
-        const sp = document.createElement('span');
-        sp.className = 'letter';
-        sp.style.animationDelay = (i * 0.05) + 's';
-        sp.textContent = ch === ' ' ? '\u00A0' : ch;
-        h.appendChild(sp);
-      });
-    }
-    document.querySelectorAll('.hero-counter .num').forEach(el => {
-      const target = parseFloat(el.dataset.count);
-      const prefix = el.dataset.prefix || '';
-      const suffix = el.dataset.suffix || '';
-      const start = performance.now();
-      const dur = 1500;
-      function step(t){
-        const p = Math.min(1, (t - start) / dur);
-        const eased = 1 - Math.pow(1 - p, 4);
-        const v = target * eased;
-        el.textContent = prefix + (target >= 10 ? Math.floor(v) : v.toFixed(1)) + suffix;
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    });
-  })();
-</script>
+<div id="shelf-ui">
+  <nav class="phases" aria-label="Phases">
+    <span class="phase-ind" id="phase-ind" aria-hidden="true"></span>
+    <button class="lbl" type="button" data-phase="all">All</button>
+    <% for (let p = 1; p <= 5; p++) { %><button class="lbl" type="button" data-phase="<%= p %>"><span class="hide-sm">Phase&nbsp;</span><%= p %></button><% } %>
+  </nav>
 
-<div class="page-header">
-  <div>
-    <h1 class="page-title">MCU Movie Collection</h1>
-    <p class="page-subtitle">Browse, rate and manage every Marvel Cinematic Universe film</p>
-  </div>
-  <button class="btn btn-primary" id="btn-add-movie">＋ Add Movie</button>
-</div>
-
-<!-- Search & Filter -->
-<div class="search-bar">
-  <div class="search-row">
-    <div class="input-group search-input-group">
-      <label for="search-input">Search</label>
-      <input type="text" id="search-input" placeholder="Title, director or cast…" autocomplete="off"/>
-    </div>
-
-    <!-- Hidden native select preserved for main.js -->
-    <div class="input-group" style="display:none;">
-      <label for="filter-phase">Phase</label>
-      <select id="filter-phase">
-        <option value="all">All phases</option>
-        <option value="1">Phase 1</option>
-        <option value="2">Phase 2</option>
-        <option value="3">Phase 3</option>
-        <option value="4">Phase 4</option>
-        <option value="5">Phase 5</option>
-      </select>
-    </div>
-
-    <!-- Visible pill toggles -->
-    <div class="phase-pills" id="phase-pills" role="tablist">
-      <button type="button" class="phase-pill active" data-phase-val="all">All</button>
-      <button type="button" class="phase-pill" data-phase-val="1">Phase 1</button>
-      <button type="button" class="phase-pill" data-phase-val="2">Phase 2</button>
-      <button type="button" class="phase-pill" data-phase-val="3">Phase 3</button>
-      <button type="button" class="phase-pill" data-phase-val="4">Phase 4</button>
-      <button type="button" class="phase-pill" data-phase-val="5">Phase 5</button>
-    </div>
-
-    <button class="btn" id="btn-clear" title="Clear filters"><span class="btn-clear-label">Clear</span></button>
-  </div>
-</div>
-
-<!-- Main layout -->
-<div class="main-layout">
-
-  <!-- Movie list -->
-  <aside class="list-panel card">
-    <h2 class="panel-title">Movies <span class="badge" id="movie-count">0</span></h2>
-    <ul id="movie-list" class="movie-list">
-      <li class="list-placeholder">Loading…</li>
-    </ul>
-  </aside>
-
-  <!-- Detail panel -->
-  <section class="detail-panel card" id="detail-panel">
-
-    <div class="detail-placeholder" id="detail-placeholder">
-      <span class="placeholder-icon">🎬</span>
-      <p>Select a movie to view its details</p>
-    </div>
-
-    <div id="detail-content" style="display:none;">
-
-      <!-- Poster + info hero -->
-      <div class="detail-hero">
-        <div class="poster-wrap">
-          <img id="detail-poster" src="" alt="Movie poster" onerror="this.style.display='none';document.getElementById('poster-fallback').style.display='flex'"/>
-          <div id="poster-fallback" class="poster-fallback" style="display:none;">🎬</div>
-        </div>
-        <div class="detail-hero-info">
-          <div class="detail-top">
-            <div>
-              <span id="detail-phase-badge" class="phase-badge"></span>
-              <h2 id="detail-title" class="detail-title"></h2>
-              <p id="detail-director" class="detail-director"></p>
-            </div>
-            <div class="detail-actions">
-              <button class="btn btn-accent" id="btn-rate">★ Rate</button>
-              <button class="btn btn-edit"   id="btn-edit">✏ Edit</button>
-              <button class="btn btn-danger" id="btn-delete">🗑 Delete</button>
-            </div>
-          </div>
-
-          <div class="detail-stars-row">
-            <div class="stars-display" id="detail-stars"></div>
-            <span class="rating-text" id="detail-rating-text"></span>
-          </div>
-
-          <p id="detail-description" class="detail-description"></p>
-        </div>
-      </div>
-
-      <!-- Spec grid -->
-      <div class="spec-grid">
-        <div class="spec-card">
-          <div class="spec-icon">📅</div>
-          <div class="spec-label">Year</div>
-          <div class="spec-value" id="detail-year"></div>
-        </div>
-        <div class="spec-card">
-          <div class="spec-icon">⏱</div>
-          <div class="spec-label">Runtime</div>
-          <div class="spec-value" id="detail-runtime"></div>
-        </div>
-        <div class="spec-card highlight-green">
-          <div class="spec-icon">💰</div>
-          <div class="spec-label">Box Office</div>
-          <div class="spec-value" id="detail-boxoffice"></div>
-        </div>
-        <div class="spec-card">
-          <div class="spec-icon">🏦</div>
-          <div class="spec-label">Budget</div>
-          <div class="spec-value" id="detail-budget"></div>
-        </div>
-        <div class="spec-card highlight-blue">
-          <div class="spec-icon">📈</div>
-          <div class="spec-label">ROI</div>
-          <div class="spec-value" id="detail-roi"></div>
-        </div>
-        <div class="spec-card">
-          <div class="spec-icon">👁</div>
-          <div class="spec-label">Page Views</div>
-          <div class="spec-value" id="detail-views"></div>
-        </div>
-        <div class="spec-card">
-          <div class="spec-icon">🎬</div>
-          <div class="spec-label">MCU Order</div>
-          <div class="spec-value" id="detail-mcuorder"></div>
-        </div>
-        <div class="spec-card">
-          <div class="spec-icon">🗳</div>
-          <div class="spec-label">Votes</div>
-          <div class="spec-value" id="detail-votes"></div>
-        </div>
-      </div>
-
-      <!-- Cast -->
-      <div class="cast-section">
-        <h4 class="cast-title">Cast</h4>
-        <div class="cast-tags" id="detail-cast"></div>
-      </div>
-
-    </div>
+  <section class="shelf" id="shelf" aria-label="Film shelf, use the arrow keys to browse and Enter to open">
+    <div class="stage" id="stage"></div>
+    <p class="shelf-state" id="shelf-state">Taking the films off the shelf…</p>
   </section>
+
+  <button class="play" type="button" id="play" aria-label="Open this film">
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>
+  </button>
+
+  <div class="caption" aria-live="polite">
+    <div class="mask m-sub lbl red" id="cap-sub"></div>
+    <div class="mask m-title" id="cap-title"></div>
+    <div class="mask m-meta" id="cap-meta"></div>
+  </div>
+
+  <button class="arrow prev" type="button" id="prev" aria-label="Previous film">
+    <svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M5 1 1 5l4 4M1 5h16"/></svg>
+  </button>
+  <button class="arrow next" type="button" id="next" aria-label="Next film">
+    <svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="m13 1 4 4-4 4M17 5H1"/></svg>
+  </button>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════
-     MODAL: Add / Edit Movie
-═══════════════════════════════════════════════════════════════ -->
-<div class="modal-overlay" id="modal-movie" style="display:none;">
-  <div class="modal">
-    <div class="modal-header">
-      <h3 id="modal-movie-title">Add New Movie</h3>
-      <button class="modal-close" id="modal-movie-close">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div id="form-error" class="form-error" style="display:none;"></div>
-      <div class="form-grid">
-        <div class="input-group full-col">
-          <label for="f-title">Title *</label>
-          <input type="text" id="f-title" placeholder="e.g. Avengers: Endgame"/>
+<!-- the film sheet: grows out of the cover -->
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="d-title" hidden>
+  <button class="box lbl d-close" type="button" id="d-close">Close</button>
+  <div class="d-grid">
+    <div class="d-copy">
+      <div class="m"><p class="lbl red" id="d-sub"></p></div>
+      <div class="m"><h2 class="d-title" id="d-title"></h2></div>
+      <div class="m"><p class="lbl muted" id="d-meta"></p></div>
+      <div class="m"><p class="d-syn" id="d-syn"></p></div>
+      <div class="m"><p class="d-cast" id="d-cast"></p></div>
+      <div class="m">
+        <dl class="d-figs">
+          <div><dt class="lbl muted">Box office</dt><dd id="d-box"></dd></div>
+          <div><dt class="lbl muted">Budget</dt><dd id="d-budget"></dd></div>
+          <div><dt class="lbl muted">Return</dt><dd id="d-roi"></dd></div>
+          <div><dt class="lbl muted">Fans</dt><dd id="d-rating"></dd></div>
+        </dl>
+      </div>
+      <div class="m">
+        <div class="d-rate">
+          <span class="lbl">Rate it</span>
+          <div class="stars" id="stars" role="group" aria-label="Your rating">
+            <% for (let v = 1; v <= 5; v++) { %><button type="button" data-rate="<%= v %>" aria-label="Rate <%= v %> out of 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></button><% } %>
+          </div>
+          <span class="lbl muted" id="d-votes"></span>
         </div>
-        <div class="input-group">
-          <label for="f-year">Year *</label>
-          <input type="number" id="f-year" placeholder="e.g. 2019" min="2008" max="2030"/>
-        </div>
-        <div class="input-group">
-          <label for="f-phase">Phase *</label>
-          <select id="f-phase">
-            <option value="">Select…</option>
-            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
-          </select>
-        </div>
-        <div class="input-group">
-          <label for="f-mcuorder">MCU Order *</label>
-          <input type="number" id="f-mcuorder" placeholder="e.g. 22" min="1"/>
-        </div>
-        <div class="input-group">
-          <label for="f-runtime">Runtime (min)</label>
-          <input type="number" id="f-runtime" placeholder="e.g. 181" min="1"/>
-        </div>
-        <div class="input-group full-col">
-          <label for="f-director">Director *</label>
-          <input type="text" id="f-director" placeholder="e.g. Anthony and Joe Russo"/>
-        </div>
-        <div class="input-group">
-          <label for="f-budget">Budget ($M)</label>
-          <input type="number" id="f-budget" placeholder="e.g. 356" min="0"/>
-        </div>
-        <div class="input-group">
-          <label for="f-boxoffice">Box Office ($M)</label>
-          <input type="number" id="f-boxoffice" placeholder="e.g. 2799" min="0"/>
-        </div>
-        <div class="input-group full-col">
-          <label for="f-cast">Cast (comma-separated)</label>
-          <input type="text" id="f-cast" placeholder="e.g. Robert Downey Jr., Chris Evans"/>
-        </div>
-        <div class="input-group full-col">
-          <label for="f-poster">Poster URL</label>
-          <input type="text" id="f-poster" placeholder="https://image.tmdb.org/t/p/w500/…"/>
-        </div>
-        <div class="input-group full-col">
-          <label for="f-description">Description</label>
-          <textarea id="f-description" rows="3" placeholder="Brief synopsis…"></textarea>
+      </div>
+      <div class="m">
+        <div class="d-actions">
+          <button class="btn" type="button" id="edit">Edit the film</button>
+          <button class="btn danger" type="button" id="delete">Take it off the shelf</button>
+          <span class="lbl muted" id="d-views"></span>
         </div>
       </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" id="modal-movie-cancel">Cancel</button>
-      <button class="btn btn-primary"   id="modal-movie-save">Save Movie</button>
+
+    <div class="d-poster">
+      <svg viewBox="0 0 474 711" aria-hidden="true">
+        <defs>
+          <filter id="ink" x="-30%" y="-30%" width="160%" height="160%">
+            <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <mask id="ink-mask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="874" height="1111">
+            <g filter="url(#ink)" fill="#fff" id="blobs">
+              <circle cx="150" cy="261" r="0"/><circle cx="340" cy="474" r="0"/><circle cx="250" cy="95" r="0"/>
+              <circle cx="90" cy="600" r="0"/><circle cx="400" cy="197" r="0"/><circle cx="260" cy="680" r="0"/><circle cx="230" cy="371" r="0"/>
+            </g>
+          </mask>
+          <clipPath id="p-clip"><rect width="474" height="711"/></clipPath>
+        </defs>
+        <g clip-path="url(#p-clip)" mask="url(#ink-mask)">
+          <rect width="474" height="711" fill="#1B1917"/>
+          <text id="p-fallback" x="40" y="120" fill="#EDEBE6" font-family="Newsreader, Georgia, serif" font-size="58" letter-spacing="-1.5"></text>
+          <image id="p-image" width="474" height="711" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+      </svg>
     </div>
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════
-     MODAL: Rate
-═══════════════════════════════════════════════════════════════ -->
-<div class="modal-overlay" id="modal-rate" style="display:none;">
-  <div class="modal modal-sm">
-    <div class="modal-header">
-      <h3>Rate this Movie</h3>
-      <button class="modal-close" id="modal-rate-close">&times;</button>
+<!-- the index: every film, searchable through the API -->
+<dialog class="index" id="index" aria-labelledby="index-h">
+  <div class="index-in">
+    <div class="index-head">
+      <h2 id="index-h">The index</h2>
+      <button class="box lbl" type="button" data-close>Close</button>
     </div>
-    <div class="modal-body center-body">
-      <p class="rate-movie-name" id="rate-movie-name"></p>
-      <div class="star-picker" id="star-picker">
-        <span class="star-pick" data-val="1">★</span>
-        <span class="star-pick" data-val="2">★</span>
-        <span class="star-pick" data-val="3">★</span>
-        <span class="star-pick" data-val="4">★</span>
-        <span class="star-pick" data-val="5">★</span>
+    <label class="index-search">
+      <span class="sr-only">Search films, directors and cast</span>
+      <input type="search" id="q" placeholder="Search a title, a director, an actor" autocomplete="off">
+    </label>
+    <p class="lbl muted" id="index-count"></p>
+    <ol class="index-list" id="index-list"></ol>
+  </div>
+</dialog>
+
+<dialog id="film-dialog" aria-labelledby="film-dialog-h">
+  <form id="film-form" novalidate>
+    <div>
+      <h2 id="film-dialog-h">Put a film on the shelf</h2>
+      <p class="lede">Money is in millions of US dollars.</p>
+    </div>
+    <p class="form-error" id="form-error" role="alert" hidden></p>
+    <div class="form-grid">
+      <div class="field wide"><label for="f-title">Title</label><input class="input" id="f-title" name="title" required maxlength="120"></div>
+      <div class="field"><label for="f-year">Release year</label><input class="input" id="f-year" name="year" type="number" required min="2008" max="2100"></div>
+      <div class="field"><label for="f-phase">Phase</label>
+        <select class="input" id="f-phase" name="phase" required><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
       </div>
-      <p class="star-pick-label" id="star-pick-label">Click a star to rate</p>
+      <div class="field"><label for="f-mcuOrder">Release order</label><input class="input" id="f-mcuOrder" name="mcuOrder" type="number" required min="1"></div>
+      <div class="field"><label for="f-runtime">Runtime, minutes</label><input class="input" id="f-runtime" name="runtime" type="number" min="1"></div>
+      <div class="field wide"><label for="f-director">Directed by</label><input class="input" id="f-director" name="director" required maxlength="120"></div>
+      <div class="field"><label for="f-budget">Budget ($M)</label><input class="input" id="f-budget" name="budget" type="number" min="0" step="any"></div>
+      <div class="field"><label for="f-boxOffice">Box office ($M)</label><input class="input" id="f-boxOffice" name="boxOffice" type="number" min="0" step="any"></div>
+      <div class="field wide"><label for="f-cast">Cast</label><input class="input" id="f-cast" name="cast"><span class="hint">Separate names with commas.</span></div>
+      <div class="field wide"><label for="f-posterUrl">Poster address</label><input class="input" id="f-posterUrl" name="posterUrl" type="url" placeholder="https://image.tmdb.org/t/p/w500/…"></div>
+      <div class="field wide"><label for="f-description">Synopsis</label><textarea class="input" id="f-description" name="description" rows="3"></textarea></div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" id="modal-rate-cancel">Cancel</button>
-      <button class="btn btn-accent"    id="modal-rate-save">Submit</button>
+    <div class="dialog-actions">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn solid" type="submit" id="film-save">Put it on the shelf</button>
     </div>
-  </div>
-</div>
+  </form>
+</dialog>
 
-<!-- ═══════════════════════════════════════════════════════════
-     MODAL: Delete
-═══════════════════════════════════════════════════════════════ -->
-<div class="modal-overlay" id="modal-delete" style="display:none;">
-  <div class="modal modal-sm">
-    <div class="modal-header">
-      <h3>Confirm Deletion</h3>
-      <button class="modal-close" id="modal-delete-close">&times;</button>
+<dialog class="small" id="delete-dialog" aria-labelledby="delete-dialog-h">
+  <form id="delete-form">
+    <div>
+      <h2 id="delete-dialog-h">Take it off the shelf?</h2>
+      <p class="lede"><strong id="delete-film"></strong> and every rating it has will be deleted. This cannot be undone.</p>
     </div>
-    <div class="modal-body">
-      <p>Delete <strong id="delete-movie-name"></strong>?</p>
-      <p class="text-muted">This action cannot be undone.</p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" data-close>Keep it</button>
+      <button class="btn danger solid" type="submit">Delete the film</button>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" id="modal-delete-cancel">Cancel</button>
-      <button class="btn btn-danger"    id="modal-delete-confirm">Delete</button>
-    </div>
-  </div>
-</div>
+  </form>
+</dialog>
 
-<div id="toast" class="toast" style="display:none;"></div>
-<script src="/js/main.js"></script>
-
-<!-- Visual-only enhancements: phase pills bridge + phase dots on list -->
-<script>
-(function () {
-  // Phase pills → drive the hidden <select id="filter-phase">
-  const select = document.getElementById('filter-phase');
-  const pills  = document.querySelectorAll('#phase-pills .phase-pill');
-  pills.forEach(p => p.addEventListener('click', () => {
-    pills.forEach(x => x.classList.remove('active'));
-    p.classList.add('active');
-    select.value = p.dataset.phaseVal;
-    select.dispatchEvent(new Event('change'));
-  }));
-  // Sync pills when Clear runs
-  const clearBtn = document.getElementById('btn-clear');
-  clearBtn.addEventListener('click', () => {
-    pills.forEach(x => x.classList.toggle('active', x.dataset.phaseVal === 'all'));
-  });
-
-  // Tag each movie item with data-phase so CSS can colour the phase dot
-  const list = document.getElementById('movie-list');
-  const tag = () => {
-    list.querySelectorAll('.movie-item').forEach(li => {
-      const meta = li.querySelector('.movie-item-meta');
-      if (!meta) return;
-      const m = meta.textContent.match(/Phase\s*(\d)/);
-      if (m) li.setAttribute('data-phase', m[1]);
-    });
-  };
-  new MutationObserver(tag).observe(list, { childList: true });
-  tag();
-})();
-</script>
+<script src="/js/shelf.js" defer></script>
 <%- include('partials/footer') %>

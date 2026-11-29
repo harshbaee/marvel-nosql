@@ -1,172 +1,87 @@
-# 🎬 MarvelBase — Cinematic MCU Database
+# MarvelBase — the MCU on one shelf
 
-A full-stack MCU film database with a Marvel Studios–inspired cinematic UI, advanced D3.js analytics, and a complete REST API.
+A fan-made database of every Marvel Cinematic Universe film, built on **Node.js**, **Express**, **MongoDB** (Mongoose) and **EJS**, with a REST API and a motion-led front end.
 
-Built with **Node.js**, **Express**, **MongoDB Atlas**, **EJS**, and **D3.js**.
+Not affiliated with Marvel Studios or The Walt Disney Company.
 
-![Collection Page](collection_page.png)
+![The shelf](docs/shelf.jpg)
 
----
-
-## ✨ Features
-
-- 🎞 **Cinematic UI** — premium streaming-platform aesthetic with motion, glassmorphism, gold/red Marvel palette
-- 🎬 **Full CRUD** — add, edit, rate, and delete MCU films
-- 🔎 **Live search & phase filtering**
-- ⭐ **User ratings** with average calculation
-- 📊 **Advanced D3.js analytics dashboard** with 5 data-driven visualizations
-- 💾 **MongoDB Atlas** persistence via Mongoose
-- 🧩 **Clean REST API** (`/api/movies`, `/api/stats`)
-- 📱 Fully responsive
+![A film's page](docs/film-sheet.jpg)
 
 ---
 
-## 📸 Screenshots
+## Features
 
-### Collection / Home
-The cinematic library view with phase filters, search, and movie cards.
+- **The shelf** (`/`): every film as a boxed case on an endless 3D shelf, spines printed in their phase colour. Scroll, drag, use the arrow keys or the phase tabs; the active case turns to show its poster. Open it and a paper sheet grows out of the cover into the film's page, with the poster bleeding in like ink.
+- **Film pages:** synopsis, cast, box office, budget, return on budget, fan rating, and one-click rating (1 to 5 stars). Edit or delete a film from here.
+- **The index:** a searchable list of every film. Search runs on the server (title, director or cast).
+- **Add a film** from the top bar; validation runs in the browser and again in the API.
+- **The ledger** (`/stats`): an annual-report page of box office, budgets and ratings, with headlines computed from the data: profit film by film, takings per year with the running total, leaderboards, rating against box office, and each phase's spread.
+- **Motion** with GSAP (a ticker-driven shelf, masked text swaps, ScrollTrigger reveals). `prefers-reduced-motion` turns it all off.
 
-![Collection](collection_page.png)
-
-### Add / Edit Movie
-Themed modal for creating and editing films.
-
-![Add Movie Modal](add_modal.png)
-
-### Analytics Dashboard
-Insight strip + 5 D3.js charts revealing the MCU's data story.
-
-![Stats Dashboard](stats_dashboard.png)
-
-### Hits, Flops & Blockbusters
-Log–log scatter of budget vs. box office with break-even and profit-multiplier guides.
-
-![Box Office Chart](chart_boxoffice.png)
-
-### Phase Box-and-Whisker
-Distribution of ratings across each MCU phase.
-
-![Phase Chart](charts_phase.png)
-
----
-
-## 🛠 Tech Stack
+## Tech stack
 
 | Layer | Tech |
 |---|---|
-| Server | Node.js, Express |
-| Database | MongoDB Atlas + Mongoose |
+| Server | Node.js, Express 4 |
+| Database | MongoDB + Mongoose 8 |
 | Views | EJS + partials |
-| Frontend | Vanilla JS, custom CSS, D3.js v7 |
-| Utilities | dotenv, method-override |
+| Front end | Vanilla JS, GSAP 3 (CDN), SVG charts (`public/js/charts.js`), Newsreader + Inter Tight |
+| Tests | `node:test` + `mongodb-memory-server` (never touches your real database) |
 
----
-
-## 🚀 Getting Started
-
-### 1. Clone
-
-```bash
-git clone https://github.com/<your-username>/marvelbase.git
-cd marvelbase
-```
-
-### 2. Install
+## Getting started
 
 ```bash
 npm install
+cp .env.example .env     # then set MONGODB_URI to your cluster
+npm run seed             # optional: loads the 36 films (replaces the movies collection)
+npm run dev              # or: npm start
+npm test                 # API tests on a throwaway in-memory MongoDB
 ```
 
-### 3. Configure environment
+Open [http://localhost:3000](http://localhost:3000).
 
-Create a `.env` file in the project root:
+`.env` holds your database credentials and is git-ignored; never commit it.
 
-```env
-MONGODB_URI=mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/marvel
-PORT=3000
-```
+## API reference
 
-### 4. Seed the database (optional)
-
-```bash
-npm run seed
-```
-
-### 5. Run
-
-```bash
-npm run dev    # development with nodemon
-# or
-npm start      # production
-```
-
-Open [http://localhost:3000](http://localhost:3000) 🎉
-
----
-
-## 📡 API Reference
+Money fields (`budget`, `boxOffice`) are in **millions of US dollars**.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET`    | `/`                       | Collection page |
-| `GET`    | `/stats`                  | Analytics dashboard |
-| `GET`    | `/api/movies`             | List all movies |
-| `GET`    | `/api/movies/:id`         | Get one movie |
-| `POST`   | `/api/movies`             | Create a movie |
-| `PUT`    | `/api/movies/:id`         | Update a movie |
-| `POST`   | `/api/movies/:id/rate`    | Add a rating (1–5) |
-| `DELETE` | `/api/movies/:id`         | Delete a movie |
-| `GET`    | `/api/stats`              | Aggregated analytics data |
+| `GET`    | `/`                    | The shelf |
+| `GET`    | `/stats`               | The ledger |
+| `GET`    | `/api/movies`          | List films in release order. `?search=` (text, not a regex) and `?phase=1..5` |
+| `GET`    | `/api/movies/:id`      | One film (counts a page view) |
+| `POST`   | `/api/movies`          | Create a film |
+| `PUT`    | `/api/movies/:id`      | Update a film |
+| `POST`   | `/api/movies/:id/rate` | Add a rating, a whole number from 1 to 5 |
+| `DELETE` | `/api/movies/:id`      | Delete a film |
+| `GET`    | `/api/stats`           | Totals, counts and leaderboards |
 
-### Example: Create a movie
+`views` and `ratings` cannot be set through create or update. Invalid input returns `400`, an unknown id `404`; error bodies never include server internals.
 
 ```bash
 curl -X POST http://localhost:3000/api/movies \
   -H "Content-Type: application/json" \
-  -d '{
-    "title": "Iron Man",
-    "year": 2008,
-    "phase": 1,
-    "director": "Jon Favreau",
-    "budget": 140000000,
-    "boxOffice": 585800000
-  }'
+  -d '{ "title": "Iron Man", "year": 2008, "phase": 1, "mcuOrder": 1,
+        "director": "Jon Favreau", "budget": 140, "boxOffice": 585 }'
 ```
 
----
-
-## 📊 The Analytics Dashboard
-
-Five D3.js visualizations, each answering a specific question:
-
-1. **Hits, Flops & Blockbusters** — Budget vs. box office on a log–log scatter, with break-even and 2×/3× profit guides.
-2. **Quality vs. Success** — Rating vs. box office scatter, quadrant-labeled with a live linear-regression trend and correlation badge.
-3. **Phase DNA (Box & Whisker)** — Rating distributions per phase with jittered film dots.
-4. **Profit Timeline** — Chronological diverging bars: hits above the line, losses below, break-even reference and rich tooltips.
-5. **Director Universe** — Circle-packing diagram sized by film count per director.
-
----
-
-## 🗂 Project Structure
+## Project structure
 
 ```
 marvel-nosql/
-├── controllers/        # Business logic
-├── models/             # Mongoose schemas
-├── routes/             # Express routes
-├── views/              # EJS templates + partials
-├── public/             # CSS, JS, assets
-├── seed.js             # DB seeder
-├── server.js           # App entry
-└── package.json
+├── controllers/   request handlers
+├── models/        Mongoose schema (Movie, with averageRating and roi virtuals)
+├── routes/        Express routes
+├── views/         EJS pages and partials
+├── public/        site.css, shelf.css, ledger.css · app.js, shelf.js, stats.js, charts.js
+├── test/          API tests
+├── seed.js        loads the 36 films
+└── server.js      app entry (exports the app for tests)
 ```
 
----
+## License
 
-## 📝 License
-
-MIT — feel free to fork, remix, and build on it.
-
----
-
-> Built with ❤️ for the MCU. Not affiliated with Marvel Studios or The Walt Disney Company.
+MIT.
